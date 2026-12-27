@@ -261,17 +261,39 @@ function parseGitIdentity(text) {
   return result
 }
 
+// The record of the exact value the widget last installed. Looking like the
+// widget's command is not enough: someone may have typed the same by hand.
+function installedPath(env) {
+  var xdg = String(env.XDG_STATE_HOME || "")
+  var base = xdg !== "" ? xdg.replace(/\/+$/, "") : String(env.HOME || "") + "/.local/state"
+  return base + "/omarchy/github-accounts-ssh.json"
+}
+
+function parseInstalled(text) {
+  var data
+  try { data = JSON.parse(String(text || "").slice(0, 4096)) } catch (e) { return "" }
+  return data && isOwnSshCommand(data.sshCommand) ? data.sshCommand : ""
+}
+
+function installedText(sshCommand) {
+  return JSON.stringify({ sshCommand: String(sshCommand || "") }) + "\n"
+}
+
+function isInstalled(current) {
+  return !!current && isOwnSshCommand(current.sshCommand) && current.sshCommand === current.installed
+}
+
 // What SSH should look like for this identity: "set" to its key, "clear" a
 // key the widget set for another account, or "keep" whatever is there.
 function sshPlan(current, wanted) {
   if (!wanted || wanted.sshKeyInvalid) return "keep"
   if (typeof wanted.sshKey === "string" && wanted.sshKey !== "") {
-    // Only over nothing or over the widget's own value. With the current
-    // setting unknown, leave it alone.
+    // Only over nothing or over the value the widget installed. With the
+    // current setting unknown, leave it alone.
     if (!current || typeof current.sshCommand !== "string") return "keep"
-    return current.sshCommand === "" || isOwnSshCommand(current.sshCommand) ? "set" : "keep"
+    return current.sshCommand === "" || isInstalled(current) ? "set" : "keep"
   }
-  return current && isOwnSshCommand(current.sshCommand) ? "clear" : "keep"
+  return isInstalled(current) ? "clear" : "keep"
 }
 
 function identityMatches(current, wanted) {
@@ -379,7 +401,11 @@ function sshStatus(gitIdentity, identities, activeLogin, defaultKey, agentHasKey
     return result
   }
   result.owner = keyOwner(identities, result.key)
-  result.wrongAccount = result.kind === "default" && result.owner !== "" && activeLogin !== "" && result.owner !== activeLogin
+  // Also for a widget-shaped command: one without a record is kept on a switch.
+  // An active account saved with the same key is not the wrong one.
+  var mine = identityFor(identities, activeLogin)
+  result.wrongAccount = result.owner !== "" && activeLogin !== "" && result.owner !== activeLogin
+    && !(mine && mine.sshKey === result.key)
   return result
 }
 

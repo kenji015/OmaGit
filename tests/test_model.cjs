@@ -223,12 +223,12 @@ test("switching to an account with a key sets core.sshCommand", () => {
   ])
   assert.ok(!Model.identityMatches(current, wanted))
   assert.ok(Model.identityMatches({ name: "Alice", email: "a@b.co", sshCommand: own("/k/a") }, wanted))
-  assert.ok(!Model.identityMatches({ name: "Alice", email: "a@b.co", sshCommand: own("/k/other") }, wanted))
+  assert.ok(!Model.identityMatches({ name: "Alice", email: "a@b.co", sshCommand: own("/k/other"), installed: own("/k/other") }, wanted))
 })
 
 test("switching to an account without a key clears only the widget's own sshCommand", () => {
   const wanted = { name: "Bob", email: "b@b.co", sshKey: "", sshKeyInvalid: false }
-  const ours = { name: "Bob", email: "b@b.co", sshCommand: own("/k/a") }
+  const ours = { name: "Bob", email: "b@b.co", sshCommand: own("/k/a"), installed: own("/k/a") }
   assert.deepStrictEqual(plain(Model.gitIdentityCommands(wanted, ours)).slice(2), [
     ["git", "config", "--global", "--unset", "core.sshCommand"]
   ])
@@ -247,6 +247,26 @@ test("a hand-written sshCommand is never replaced by an account's key", () => {
   assert.strictEqual(Model.gitIdentityCommands(wanted, null).length, 2)
   const long = Model.parseGitIdentity("core.sshcommand ssh " + "x".repeat(2000) + "\n")
   assert.strictEqual(long.sshCommand, "custom")
+})
+
+test("the same command typed by hand is kept: only the recorded value is the widget's", () => {
+  const withKey = { name: "Alice", email: "a@b.co", sshKey: "/k/b", sshKeyInvalid: false }
+  const without = { name: "Alice", email: "a@b.co", sshKey: "", sshKeyInvalid: false }
+  for (const installed of ["", own("/k/other"), undefined]) {
+    const current = { name: "Alice", email: "a@b.co", sshCommand: own("/k/a"), installed }
+    assert.strictEqual(Model.gitIdentityCommands(withKey, current).length, 2)
+    assert.strictEqual(Model.gitIdentityCommands(without, current).length, 2)
+  }
+  const ours = { name: "Alice", email: "a@b.co", sshCommand: own("/k/a"), installed: own("/k/a") }
+  assert.strictEqual(Model.gitIdentityCommands(withKey, ours).length, 3)
+})
+
+test("the ownership record round-trips and ignores junk", () => {
+  assert.strictEqual(Model.parseInstalled(Model.installedText(own("/k/a"))), own("/k/a"))
+  assert.strictEqual(Model.parseInstalled(Model.installedText("")), "")
+  assert.strictEqual(Model.parseInstalled("not json"), "")
+  assert.strictEqual(Model.parseInstalled('{"sshCommand":"rm -rf /"}'), "")
+  assert.strictEqual(Model.installedPath({ HOME: "/h" }), "/h/.local/state/omarchy/github-accounts-ssh.json")
 })
 
 test("an unusable sshKey leaves SSH as it is", () => {
@@ -312,6 +332,14 @@ test("ssh status: own and custom sshCommand", () => {
   assert.strictEqual(Model.sshStatus({ sshCommand: "ssh -F /x" }, ids, "mm", "/h/.ssh/id_ed25519").kind, "custom")
   assert.strictEqual(Model.sshStatus({ sshCommand: "" }, ids, "mm", "").kind, "none")
   assert.strictEqual(Model.fileName("/h/.ssh/id_ed25519"), "id_ed25519")
+})
+
+test("a kept command with another account's key is warned about", () => {
+  const ids = { mm: { name: "M", email: "m@b.co", sshKey: "/k/mm" }, work: { name: "W", email: "w@b.co", sshKey: "/k/work" },
+    twin: { name: "T", email: "t@b.co", sshKey: "/k/mm" } }
+  assert.strictEqual(Model.sshStatus({ sshCommand: own("/k/mm") }, ids, "work", "").wrongAccount, true)
+  assert.strictEqual(Model.sshStatus({ sshCommand: own("/k/mm") }, ids, "twin", "").wrongAccount, false)
+  assert.strictEqual(Model.sshStatus({ sshCommand: own("/k/unknown") }, ids, "work", "").wrongAccount, false)
 })
 
 // ---- ssh-agent ----

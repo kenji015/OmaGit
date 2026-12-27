@@ -66,7 +66,7 @@ If you push over SSH, give each account its own key in `sshKey`. GitHub doesn't 
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_work -C "alice@company.com"
 ```
 
-On a switch the widget sets `core.sshCommand` to `ssh -i '<key>' -o IdentitiesOnly=yes`, so git uses exactly that key. Switching to an account without `sshKey` removes that setting again, but only if the widget set it: a `core.sshCommand` you wrote yourself is never replaced or removed, so the account's key is not applied while yours is set. The path may start with `~/` and can contain letters, digits and `. _ - + @ /`, but no spaces or quotes, because git runs this command through a shell. It applies to git only; a plain `ssh git@github.com` still uses your default key.
+On a switch the widget sets `core.sshCommand` to `ssh -i '<key>' -o IdentitiesOnly=yes`, so git uses exactly that key. Switching to an account without `sshKey` removes that setting again. The widget records the exact value it set in `~/.local/state/omarchy/github-accounts-ssh.json`, and only ever replaces or removes that value. A `core.sshCommand` without such a record, even one that looks the same, stays as it is, so the account's key is not applied while it is set. If you used a version before 1.3.3, remove the old `core.sshCommand` from your global git settings once (only if you didn't write it yourself) so the widget can manage it again. The path may start with `~/` and can contain letters, digits and `. _ - + @ /`, but no spaces or quotes, because git runs this command through a shell. It applies to git only; a plain `ssh git@github.com` still uses your default key.
 
 The card always shows which key git pushes with. Without a `core.sshCommand` that's the key ssh picks by itself, found locally with `ssh -G`. When an ssh-agent holds keys (`$SSH_AUTH_SOCK`, or an `IdentityAgent` such as 1Password's), ssh offers those first, so the card says the key comes from your agent instead of naming a file. If that default key is saved as another account's `sshKey`, the card warns that pushes over SSH run as that account. That happens when you have one key, say for `alice`, and switch to `alice-work`, which has none.
 
@@ -76,7 +76,7 @@ To keep your email private, use your GitHub noreply address (`ID+login@users.nor
 
 ## What it changes, and what it doesn't
 
-- **Changes:** the active `gh` account (`~/.config/gh/hosts.yml`, through `gh auth switch`) and in your global git config `user.name`, `user.email` and, for accounts with an `sshKey`, `core.sshCommand`, through `git config --global`. Git for HTTPS remotes signs in through `gh` when you've run `gh auth setup-git`, so pushes follow the active account too.
+- **Changes:** the active `gh` account (`~/.config/gh/hosts.yml`, through `gh auth switch`) and in your global git config `user.name`, `user.email` and, for accounts with an `sshKey`, `core.sshCommand` (the value set is recorded in `~/.local/state/omarchy/github-accounts-ssh.json`), through `git config --global`. Git for HTTPS remotes signs in through `gh` when you've run `gh auth setup-git`, so pushes follow the active account too.
 - **Doesn't change:** your SSH keys or `~/.ssh/config`. Without an `sshKey`, `git push` over SSH uses your usual key, whichever account is active. Settings inside a single repository (`git config user.email` or `core.sshCommand` there) win over the global ones.
 - **Network:** the bar widget and its card make no network requests. They read `gh`'s local config file instead of running `gh auth status`, which would query GitHub. The full view talks to GitHub only while it's open: when it opens, when you switch accounts in it, and on Refresh. It asks for the profile, the contribution calendar (GraphQL), a commit search and the repository list, and a repository's commits when you open it, all through `gh` as the active account, and loads the avatar image. Clone runs `gh repo clone`. Each request is stopped after 30 seconds and a clone after 10 minutes, and no more than 4 MB of an answer is read. Nothing runs in the background, and the widget never reads your tokens; `gh` uses them itself.
 
@@ -92,6 +92,7 @@ To keep your email private, use your GitHub noreply address (`ID+login@users.nor
 ```bash
 omarchy plugin remove io.github.kenji015.github-accounts
 rm -f ~/.config/omarchy/github-accounts.json   # optional: your saved identities
+rm -f ~/.local/state/omarchy/github-accounts-ssh.json   # optional: the SSH ownership record
 ```
 
 Removing the widget leaves your `gh` accounts and git config as they are.
