@@ -32,7 +32,7 @@ Esc or a click outside the window closes it.
 ## Installation
 
 ```bash
-omarchy plugin add https://github.com/kenji015/omarchy-github-accounts.git --enable
+omarchy plugin add https://github.com/kenji015/OmaGit.git --enable
 ```
 
 The widget goes into the right section of the bar. To move it, use `omarchy bar move io.github.kenji015.github-accounts --section left`, or the bar editor.
