@@ -1,5 +1,7 @@
 # GitHub Accounts for Omarchy
 
+![GitHub Accounts full view with profile, contribution calendar and recent commits](preview.png)
+
 A bar widget for the Omarchy shell that shows which GitHub account the GitHub CLI (`gh`) is signed in with, and switches between your signed-in accounts in one click. When you switch, it also sets the global git commit identity (`user.name` and `user.email`) that belongs to that account and, if you saved one, the SSH key git pushes with.
 
 - The bar shows the GitHub icon and the active login. It turns to the theme's alert color when git would commit under an identity that doesn't belong to the active account.
