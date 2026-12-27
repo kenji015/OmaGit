@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 // The accounts state the bar widget and the full view share: gh's accounts,
@@ -147,7 +147,7 @@ Item {
     Quickshell.execDetached(["omarchy-launch-editor", identitiesFile.path])
   }
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   // gh's own config: reading it is local and instant, where `gh auth status`
   // would ask GitHub over the network for every account.

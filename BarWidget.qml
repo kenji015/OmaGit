@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
@@ -15,6 +14,8 @@ BarWidget {
   property bool popupOpen: false
 
   function close() { popupOpen = false }
+  // The card must not stay up over a window that went fullscreen.
+  onUnderFullscreenChanged: if (underFullscreen) close()
 
   // The full view is this plugin's own panel; a plugin may summon itself.
   function openFullView() {
@@ -26,7 +27,7 @@ BarWidget {
     watching: root.visible && !!root.bar && !root.bar.sessionLocked
   }
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   WidgetButton {
     id: button
@@ -53,8 +54,8 @@ BarWidget {
     textFormat: Text.PlainText
     wrapMode: Text.Wrap
     color: Qt.darker(Commons.Color.popups.text, 1.4)
-    font.family: Style.font.family
-    font.pixelSize: Style.font.bodySmall
+    font.family: Commons.Style.font.family
+    font.pixelSize: Commons.Style.font.bodySmall
   }
 
   PopupCard {
@@ -63,21 +64,21 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Math.max(Style.space(260), fullViewRow.contentWidth, addRow.contentWidth, editRow.contentWidth))
+    contentWidth: popup.fittedContentWidth(Math.max(Commons.Style.space(260), fullViewRow.contentWidth, addRow.contentWidth, editRow.contentWidth))
     contentHeight: popup.fittedContentHeight(column.implicitHeight)
 
     Column {
       id: column
       width: parent.width
-      spacing: Style.space(6)
+      spacing: Commons.Style.space(6)
 
       Text {
         width: parent.width
         textFormat: Text.PlainText
         text: strings.t("popup.title")
         color: Commons.Color.popups.text
-        font.family: Style.font.family
-        font.pixelSize: Style.font.subtitle
+        font.family: Commons.Style.font.family
+        font.pixelSize: Commons.Style.font.subtitle
         font.bold: true
         elide: Text.ElideRight
       }
@@ -90,7 +91,7 @@ BarWidget {
       Column {
         id: accountList
         width: parent.width
-        spacing: Style.space(2)
+        spacing: Commons.Style.space(2)
 
         Repeater {
           model: acc.accounts
@@ -106,13 +107,13 @@ BarWidget {
             Text {
               visible: acc.showHosts && entry.firstOfHost
               width: parent.width
-              topPadding: entry.index === 0 ? 0 : Style.space(6)
-              bottomPadding: Style.space(2)
+              topPadding: entry.index === 0 ? 0 : Commons.Style.space(6)
+              bottomPadding: Commons.Style.space(2)
               textFormat: Text.PlainText
               text: entry.modelData.host
               color: Qt.darker(Commons.Color.popups.text, 1.5)
-              font.family: Style.font.family
-              font.pixelSize: Style.font.caption
+              font.family: Commons.Style.font.family
+              font.pixelSize: Commons.Style.font.caption
               elide: Text.ElideRight
             }
 
@@ -206,7 +207,7 @@ BarWidget {
 
       Note {
         color: Qt.darker(Commons.Color.popups.text, 1.6)
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
         text: strings.t("popup.hint")
       }
     }

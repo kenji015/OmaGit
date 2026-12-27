@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "GitHub.js" as GitHub
@@ -62,7 +61,7 @@ Item {
   readonly property color foreground: Commons.Color.menu.text
   readonly property color dim: Qt.darker(foreground, 1.5)
   readonly property color accent: Commons.Color.accent
-  readonly property var borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.space(2)))
+  readonly property var borderSpec: Commons.Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Commons.Style.space(2)))
 
   function open(payloadJson) {
     opened = true
@@ -192,7 +191,7 @@ Item {
     onActiveLoginChanged: if (root.opened) root.load()
   }
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   FileView {
     id: stateFile
@@ -282,29 +281,29 @@ Item {
   component Label: Text {
     textFormat: Text.PlainText
     color: root.foreground
-    font.family: Style.font.family
-    font.pixelSize: Style.font.body
+    font.family: Commons.Style.font.family
+    font.pixelSize: Commons.Style.font.body
     elide: Text.ElideRight
   }
 
   component SectionTitle: Label {
-    font.pixelSize: Style.font.subtitle
+    font.pixelSize: Commons.Style.font.subtitle
     font.bold: true
     Layout.fillWidth: true
-    Layout.topMargin: Style.space(14)
+    Layout.topMargin: Commons.Style.space(14)
   }
 
   component Status: Label {
     color: root.dim
-    font.pixelSize: Style.font.bodySmall
+    font.pixelSize: Commons.Style.font.bodySmall
     wrapMode: Text.Wrap
     Layout.fillWidth: true
   }
 
   component IconButton: Button {
     foreground: root.foreground
-    horizontalPadding: Style.spacing.controlPaddingX
-    verticalPadding: Style.spacing.controlPaddingY
+    horizontalPadding: Commons.Style.spacing.controlPaddingX
+    verticalPadding: Commons.Style.spacing.controlPaddingY
   }
 
   // One commit: a dim lead (repository or author), the message, sha and date.
@@ -314,21 +313,21 @@ Item {
     property var commit: ({})
     property string lead: ""
     Layout.fillWidth: true
-    Layout.preferredHeight: Style.spacing.popupRowHeight
-    radius: Style.cornerRadius
-    color: commitMouse.containsMouse && commit.url ? Style.hoverFill : "transparent"
+    Layout.preferredHeight: Commons.Style.spacing.popupRowHeight
+    radius: Commons.Style.cornerRadius
+    color: commitMouse.containsMouse && commit.url ? Commons.Style.hoverFill : "transparent"
 
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: Style.space(8)
-      anchors.rightMargin: Style.space(8)
-      spacing: Style.space(10)
+      anchors.leftMargin: Commons.Style.space(8)
+      anchors.rightMargin: Commons.Style.space(8)
+      spacing: Commons.Style.space(10)
 
       Label {
-        Layout.preferredWidth: Style.space(170)
+        Layout.preferredWidth: Commons.Style.space(170)
         text: commitRow.lead
         color: root.dim
-        font.pixelSize: Style.font.bodySmall
+        font.pixelSize: Commons.Style.font.bodySmall
       }
       Label {
         Layout.fillWidth: true
@@ -337,12 +336,12 @@ Item {
       Label {
         text: commitRow.commit.sha || ""
         color: root.dim
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
       Label {
         text: root.formatDate(commitRow.commit.date)
         color: root.dim
-        font.pixelSize: Style.font.bodySmall
+        font.pixelSize: Commons.Style.font.bodySmall
       }
     }
 
@@ -364,19 +363,19 @@ Item {
     property bool selected: false
     signal activated()
     Layout.fillWidth: true
-    Layout.preferredHeight: Style.spacing.popupRowHeight
-    radius: Style.cornerRadius
-    color: selected ? Style.selectedFillFor(root.foreground, root.accent)
-      : tabMouse.containsMouse ? Style.hoverFill : "transparent"
+    Layout.preferredHeight: Commons.Style.spacing.popupRowHeight
+    radius: Commons.Style.cornerRadius
+    color: selected ? Commons.Style.selectedFillFor(root.foreground, root.accent)
+      : tabMouse.containsMouse ? Commons.Style.hoverFill : "transparent"
 
     RowLayout {
       anchors.fill: parent
-      anchors.leftMargin: Style.space(10)
-      anchors.rightMargin: Style.space(10)
-      spacing: Style.space(8)
+      anchors.leftMargin: Commons.Style.space(10)
+      anchors.rightMargin: Commons.Style.space(10)
+      spacing: Commons.Style.space(8)
       Label { text: tabRow.icon; color: tabRow.selected ? root.accent : root.foreground }
       Label { Layout.fillWidth: true; text: tabRow.label; font.bold: tabRow.selected }
-      Label { text: tabRow.countText; color: root.dim; font.pixelSize: Style.font.bodySmall }
+      Label { text: tabRow.countText; color: root.dim; font.pixelSize: Commons.Style.font.bodySmall }
     }
 
     MouseArea {
@@ -393,33 +392,33 @@ Item {
     id: summary
     property var repo: ({})
     property bool large: false
-    spacing: Style.space(2)
+    spacing: Commons.Style.space(2)
 
     RowLayout {
-      spacing: Style.space(6)
+      spacing: Commons.Style.space(6)
       Label {
         text: summary.repo.name || ""
         font.bold: true
-        font.pixelSize: summary.large ? Style.font.subtitle : Style.font.body
-        Layout.maximumWidth: Style.space(420)
+        font.pixelSize: summary.large ? Commons.Style.font.subtitle : Commons.Style.font.body
+        Layout.maximumWidth: Commons.Style.space(420)
       }
       Label {
         visible: !!summary.repo.isPrivate
         text: "\u{F0341} " + strings.t("full.private")
         color: root.dim
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
       Label {
         visible: !!summary.repo.isFork
         text: "\u{F04C1} " + strings.t("full.fork")
         color: root.dim
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
       Label {
         visible: !!summary.repo.isArchived
         text: "\u{F120E} " + strings.t("full.archived")
         color: root.dim
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
     }
 
@@ -428,7 +427,7 @@ Item {
       visible: text !== ""
       text: summary.repo.description || ""
       color: root.dim
-      font.pixelSize: Style.font.bodySmall
+      font.pixelSize: Commons.Style.font.bodySmall
       wrapMode: summary.large ? Text.Wrap : Text.NoWrap
     }
 
@@ -440,7 +439,7 @@ Item {
         summary.repo.pushedAt ? strings.t("full.updated").arg(root.formatDate(summary.repo.pushedAt)) : ""
       ].filter(function(part) { return part !== "" }).join("   ·   ")
       color: root.dim
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Commons.Style.font.caption
     }
   }
 
@@ -461,19 +460,19 @@ Item {
     readonly property bool cloneOpen: !!repo.nameWithOwner && root.cloneRepo === repo.nameWithOwner
     readonly property var result: (repo.nameWithOwner && root.cloneResults[repo.nameWithOwner]) || null
     Layout.fillWidth: true
-    spacing: Style.space(4)
+    spacing: Commons.Style.space(4)
     visible: cloneOpen || (result !== null && result.ok !== null)
 
     RowLayout {
       visible: cloneControls.cloneOpen
       Layout.fillWidth: true
-      Layout.leftMargin: Style.space(10)
-      spacing: Style.space(8)
+      Layout.leftMargin: Commons.Style.space(10)
+      spacing: Commons.Style.space(8)
 
       Label {
         text: strings.t("full.cloneInto")
         color: root.dim
-        font.pixelSize: Style.font.bodySmall
+        font.pixelSize: Commons.Style.font.bodySmall
       }
 
       TextField {
@@ -487,13 +486,13 @@ Item {
       }
 
       Label {
-        Layout.maximumWidth: Style.space(260)
+        Layout.maximumWidth: Commons.Style.space(260)
         text: {
           var target = GitHub.cloneTarget(root.cloneFolder, root.home, cloneControls.repo.name)
           return target !== "" ? "→ " + GitHub.displayFolder(target, root.home) : ""
         }
         color: root.dim
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Commons.Style.font.caption
       }
 
       IconButton {
@@ -506,8 +505,8 @@ Item {
     RowLayout {
       visible: cloneControls.result !== null && cloneControls.result.ok !== null
       Layout.fillWidth: true
-      Layout.leftMargin: Style.space(10)
-      spacing: Style.space(8)
+      Layout.leftMargin: Commons.Style.space(10)
+      spacing: Commons.Style.space(8)
 
       Status {
         text: cloneControls.result ? cloneControls.result.text : ""
@@ -541,12 +540,12 @@ Item {
     BorderSurface {
       id: card
       anchors.centerIn: parent
-      width: Math.min(parent.width - Style.space(48), Style.space(980))
-      height: Math.min(parent.height - Style.space(48), Style.space(860))
-      radius: Style.cornerRadius
+      width: Math.min(parent.width - Commons.Style.space(48), Commons.Style.space(980))
+      height: Math.min(parent.height - Commons.Style.space(48), Commons.Style.space(860))
+      radius: Commons.Style.cornerRadius
       color: root.background
       borderSpec: root.borderSpec
-      padding: Style.space(20)
+      padding: Commons.Style.space(20)
 
       // Clicks on the card stay on the card.
       MouseArea { anchors.fill: parent; onClicked: {} }
@@ -567,25 +566,25 @@ Item {
 
         ColumnLayout {
           anchors.fill: parent
-          spacing: Style.space(12)
+          spacing: Commons.Style.space(12)
 
           // ---- Header: account, profile, actions ----------------------------
           RowLayout {
             Layout.fillWidth: true
-            spacing: Style.space(14)
+            spacing: Commons.Style.space(14)
 
             BorderSurface {
-              Layout.preferredWidth: Style.space(64)
-              Layout.preferredHeight: Style.space(64)
+              Layout.preferredWidth: Commons.Style.space(64)
+              Layout.preferredHeight: Commons.Style.space(64)
               Layout.alignment: Qt.AlignTop
-              radius: Style.cornerRadius
-              color: Style.normalFillFor(root.foreground, root.accent)
-              borderSpec: Border.controlSpec("normal", root.foreground, root.accent)
+              radius: Commons.Style.cornerRadius
+              color: Commons.Style.normalFillFor(root.foreground, root.accent)
+              borderSpec: Commons.Border.controlSpec("normal", root.foreground, root.accent)
 
               SizedImage {
                 id: avatar
                 anchors.fill: parent
-                anchors.margins: Style.space(2)
+                anchors.margins: Commons.Style.space(2)
                 crop: true
                 url: root.opened && root.profile && root.profile.avatarUrl ? root.profile.avatarUrl : ""
                 visible: String(url) !== ""
@@ -595,21 +594,21 @@ Item {
                 anchors.centerIn: parent
                 visible: avatar.status !== Image.Ready
                 text: "\u{F02A4}"
-                font.pixelSize: Style.font.displayLarge
+                font.pixelSize: Commons.Style.font.displayLarge
               }
             }
 
             ColumnLayout {
               Layout.fillWidth: true
               Layout.alignment: Qt.AlignTop
-              spacing: Style.space(6)
+              spacing: Commons.Style.space(6)
 
               RowLayout {
-                spacing: Style.space(6)
+                spacing: Commons.Style.space(6)
 
                 Dropdown {
                   id: accountPicker
-                  Layout.preferredWidth: Style.space(240)
+                  Layout.preferredWidth: Commons.Style.space(240)
                   showLabel: false
                   enabled: !acc.busy && acc.accounts.length > 0
                   options: acc.accounts.map(function(a) {
@@ -633,7 +632,7 @@ Item {
                   visible: acc.busy
                   text: strings.t("popup.switching").arg(acc.switchingTo)
                   color: root.dim
-                  font.pixelSize: Style.font.bodySmall
+                  font.pixelSize: Commons.Style.font.bodySmall
                 }
               }
 
@@ -641,7 +640,7 @@ Item {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: root.profile ? root.profile.name : ""
-                font.pixelSize: Style.font.subtitle
+                font.pixelSize: Commons.Style.font.subtitle
                 font.bold: true
               }
 
@@ -664,7 +663,7 @@ Item {
                       .arg(Commons.I18n.formatNumber(root.profile.following))
                   : ""
                 color: root.dim
-                font.pixelSize: Style.font.bodySmall
+                font.pixelSize: Commons.Style.font.bodySmall
               }
 
               Status { visible: root.profileError !== ""; text: root.profileError; color: Commons.Color.urgent }
@@ -673,7 +672,7 @@ Item {
 
             RowLayout {
               Layout.alignment: Qt.AlignTop
-              spacing: Style.space(6)
+              spacing: Commons.Style.space(6)
 
               IconButton {
                 iconText: "\u{F03CC}"
@@ -716,8 +715,8 @@ Item {
             Layout.fillWidth: true
             property var hoveredDay: null
             readonly property int weeks: root.calendar ? root.calendar.weeks.length : 0
-            readonly property real gap: Style.space(3)
-            readonly property real cell: weeks > 0 ? Math.max(4, Math.min(Style.space(14), Math.floor((width - (weeks - 1) * gap) / weeks))) : 0
+            readonly property real gap: Commons.Style.space(3)
+            readonly property real cell: weeks > 0 ? Math.max(4, Math.min(Commons.Style.space(14), Math.floor((width - (weeks - 1) * gap) / weeks))) : 0
             Layout.preferredHeight: cell * 7 + gap * 6
 
             Row {
@@ -768,14 +767,14 @@ Item {
           RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Style.space(12)
+            spacing: Commons.Style.space(12)
 
             ColumnLayout {
-              Layout.preferredWidth: Style.space(190)
-              Layout.maximumWidth: Style.space(190)
+              Layout.preferredWidth: Commons.Style.space(190)
+              Layout.maximumWidth: Commons.Style.space(190)
               Layout.fillWidth: false
               Layout.fillHeight: true
-              spacing: Style.space(4)
+              spacing: Commons.Style.space(4)
 
               TabRow {
                 icon: "\u{F0718}"
@@ -814,13 +813,13 @@ Item {
               ColumnLayout {
                 id: content
                 width: body.width
-                spacing: Style.space(8)
+                spacing: Commons.Style.space(8)
 
                 // ---- Recent commits across the account ----
                 ColumnLayout {
                   visible: root.tab === "commits"
                   Layout.fillWidth: true
-                  spacing: Style.space(4)
+                  spacing: Commons.Style.space(4)
 
                   Status {
                     visible: root.commits === null || root.commits.length === 0
@@ -843,7 +842,7 @@ Item {
                 ColumnLayout {
                   visible: root.tab === "repos" && root.openRepo === null
                   Layout.fillWidth: true
-                  spacing: Style.space(8)
+                  spacing: Commons.Style.space(8)
 
                   TextField {
                     Layout.fillWidth: true
@@ -869,15 +868,15 @@ Item {
                       id: repoEntry
                       required property var modelData
                       Layout.fillWidth: true
-                      spacing: Style.space(4)
+                      spacing: Commons.Style.space(4)
 
                       BorderSurface {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: repoRow.implicitHeight + Style.space(16)
-                        radius: Style.cornerRadius
-                        color: root.cloneRepo === repoEntry.modelData.nameWithOwner ? Style.selectedFillFor(root.foreground, root.accent)
-                          : repoMouse.containsMouse ? Style.hoverFill : "transparent"
-                        borderSpec: Border.controlSpec("normal", root.foreground, root.accent)
+                        Layout.preferredHeight: repoRow.implicitHeight + Commons.Style.space(16)
+                        radius: Commons.Style.cornerRadius
+                        color: root.cloneRepo === repoEntry.modelData.nameWithOwner ? Commons.Style.selectedFillFor(root.foreground, root.accent)
+                          : repoMouse.containsMouse ? Commons.Style.hoverFill : "transparent"
+                        borderSpec: Commons.Border.controlSpec("normal", root.foreground, root.accent)
 
                         // A click on the row opens the repository's commits;
                         // the Clone button sits above it.
@@ -894,9 +893,9 @@ Item {
                           anchors.left: parent.left
                           anchors.right: parent.right
                           anchors.verticalCenter: parent.verticalCenter
-                          anchors.leftMargin: Style.space(10)
-                          anchors.rightMargin: Style.space(8)
-                          spacing: Style.space(10)
+                          anchors.leftMargin: Commons.Style.space(10)
+                          anchors.rightMargin: Commons.Style.space(8)
+                          spacing: Commons.Style.space(10)
 
                           RepoSummary {
                             Layout.fillWidth: true
@@ -916,11 +915,11 @@ Item {
                 ColumnLayout {
                   visible: root.tab === "repos" && root.openRepo !== null
                   Layout.fillWidth: true
-                  spacing: Style.space(8)
+                  spacing: Commons.Style.space(8)
 
                   RowLayout {
                     Layout.fillWidth: true
-                    spacing: Style.space(8)
+                    spacing: Commons.Style.space(8)
 
                     IconButton {
                       iconText: "\u{F004D}"
@@ -942,7 +941,7 @@ Item {
 
                   RepoSummary {
                     Layout.fillWidth: true
-                    Layout.leftMargin: Style.space(8)
+                    Layout.leftMargin: Commons.Style.space(8)
                     repo: root.openRepo || ({})
                     large: true
                   }
@@ -950,15 +949,15 @@ Item {
                   CloneControls { repo: root.openRepo || ({}) }
 
                   SectionTitle {
-                    Layout.topMargin: Style.space(6)
-                    Layout.leftMargin: Style.space(8)
+                    Layout.topMargin: Commons.Style.space(6)
+                    Layout.leftMargin: Commons.Style.space(8)
                     text: root.repoCommits && root.repoCommits.length > 0
                       ? strings.tn("full.repoCommits", root.repoCommits.length).arg(Commons.I18n.formatNumber(root.repoCommits.length))
                       : strings.t("full.commitsTitle")
                   }
 
                   Status {
-                    Layout.leftMargin: Style.space(8)
+                    Layout.leftMargin: Commons.Style.space(8)
                     visible: root.repoCommits === null || root.repoCommits.length === 0
                     text: root.repoCommitsError !== "" ? root.repoCommitsError
                       : root.repoCommits === null ? strings.t("full.loading")
@@ -967,7 +966,7 @@ Item {
 
                   ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Style.space(4)
+                    spacing: Commons.Style.space(4)
                     Repeater {
                       model: root.repoCommits || []
                       CommitRow {
@@ -979,7 +978,7 @@ Item {
                   }
                 }
 
-                Item { Layout.preferredHeight: Style.space(8) }
+                Item { Layout.preferredHeight: Commons.Style.space(8) }
               }
             }
           }
