@@ -238,6 +238,17 @@ test("switching to an account without a key clears only the widget's own sshComm
   assert.ok(Model.identityMatches(theirs, wanted))
 })
 
+test("a hand-written sshCommand is never replaced by an account's key", () => {
+  const wanted = { name: "Alice", email: "a@b.co", sshKey: "/k/a", sshKeyInvalid: false }
+  for (const sshCommand of ["ssh -F /my/config", "custom"]) {
+    const theirs = { name: "Alice", email: "a@b.co", sshCommand }
+    assert.strictEqual(Model.gitIdentityCommands(wanted, theirs).length, 2)
+  }
+  assert.strictEqual(Model.gitIdentityCommands(wanted, null).length, 2)
+  const long = Model.parseGitIdentity("core.sshcommand ssh " + "x".repeat(2000) + "\n")
+  assert.strictEqual(long.sshCommand, "custom")
+})
+
 test("an unusable sshKey leaves SSH as it is", () => {
   const wanted = { name: "Bob", email: "b@b.co", sshKey: "", sshKeyInvalid: true }
   const ours = { name: "Bob", email: "b@b.co", sshCommand: own("/k/a") }

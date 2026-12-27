@@ -98,6 +98,18 @@ function cloneCommand(repo, target) {
   return ["gh", "repo", "clone", repo, target]
 }
 
+// Runs a command with a deadline and a cap on what reaches the shell's memory.
+// The command stays separate arguments ("$@"), never part of the script.
+var BOUNDED = 'set -o pipefail; { timeout -k 5 "$1" "${@:3}" 2>&1 1>&3 3>&- | head -c 4096 >&2; } 3>&1 | head -c "$2"'
+var REQUEST_SECONDS = 30
+var CLONE_SECONDS = 600
+
+function bounded(command, seconds) {
+  if (!command || command.length === 0) return []
+  // One byte over the limit, so parseJson still sees an oversized answer.
+  return ["bash", "-c", BOUNDED, "bounded", String(seconds), String(MAX_RESPONSE + 1)].concat(command)
+}
+
 // ---- Responses ----------------------------------------------------------------
 
 function parseProfile(source, host) {

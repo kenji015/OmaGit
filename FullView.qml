@@ -88,7 +88,7 @@ Item {
     if (command.length === 0) return
     if (process.running) process.running = false
     process.forLogin = login
-    process.command = command
+    process.command = GitHub.bounded(command, GitHub.REQUEST_SECONDS)
     process.environment = root.ghEnvironment
     process.running = true
   }
@@ -143,7 +143,7 @@ Item {
     setCloneResult(repo.nameWithOwner, null, "", target)
     cloningRepo = repo.nameWithOwner
     cloneProcess.target = target
-    cloneProcess.command = command
+    cloneProcess.command = GitHub.bounded(command, GitHub.CLONE_SECONDS)
     cloneProcess.environment = root.ghEnvironment
     cloneProcess.running = true
   }

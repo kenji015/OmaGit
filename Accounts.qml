@@ -46,10 +46,11 @@ Item {
   property var gitQueue: []
 
   property string switchingTo: ""
+  property string pendingLogin: ""
   property string errorText: ""
 
   readonly property bool signedIn: activeLogin !== ""
-  readonly property bool busy: switchProcess.running || gitWriteProcess.running || switchingTo !== ""
+  readonly property bool busy: switchProcess.running || gitCheckProcess.running || gitWriteProcess.running || switchingTo !== ""
   readonly property bool showHosts: Model.hostCount(accounts) > 1
   readonly property var wantedIdentity: Model.identityFor(identities, activeLogin)
   readonly property bool identityMismatch: signedIn && wantedIdentity !== null && gitLoaded
@@ -106,8 +107,15 @@ Item {
     switchProcess.running = true
   }
 
+  // Reads the settings again right before writing, so a core.sshCommand added
+  // since the last look is seen and left alone.
   function applyIdentity(login) {
-    var commands = Model.gitIdentityCommands(Model.identityFor(identities, login), gitIdentity)
+    pendingLogin = login
+    gitCheckProcess.running = true
+  }
+
+  function writeIdentity(current) {
+    var commands = Model.gitIdentityCommands(Model.identityFor(identities, pendingLogin), current)
     if (commands.length === 0) { finish(); return }
     gitQueue = commands
     runNextGit()
@@ -220,9 +228,21 @@ Item {
   }
 
   Process {
+    id: gitCheckProcess
+    running: false
+    command: gitReadProcess.command
+    stdout: StdioCollector { id: gitCheckStdout; waitForEnd: true }
+    // Exit 1 means nothing is set; anything else leaves core.sshCommand alone.
+    onExited: function(exitCode) {
+      root.writeIdentity(exitCode === 0 || exitCode === 1
+        ? Model.parseGitIdentity(exitCode === 0 ? gitCheckStdout.text : "") : null)
+    }
+  }
+
+  Process {
     id: gitReadProcess
     running: false
-    command: ["git", "config", "--global", "--get-regexp", "^(user\\.(name|email)|core\\.sshcommand)$"]
+    command: ["git", "config", "--global", "--includes", "--get-regexp", "^(user\\.(name|email)|core\\.sshcommand)$"]
     stdout: StdioCollector { id: gitReadStdout; waitForEnd: true }
     // Exit 1 just means no identity is set.
     onExited: function(exitCode) {

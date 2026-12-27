@@ -248,7 +248,12 @@ function parseGitIdentity(text) {
   var result = { name: "", email: "", sshCommand: "" }
   for (var i = 0; i < lines.length; i++) {
     var match = lines[i].match(/^(user\.name|user\.email|core\.sshcommand) (.*)$/)
-    if (!match || match[2].length > 1024) continue
+    if (!match) continue
+    if (match[2].length > 1024) {
+      // Too long to be the widget's, but it is there and must not be replaced.
+      if (match[1] === "core.sshcommand") result.sshCommand = "custom"
+      continue
+    }
     if (match[1] === "user.name") result.name = match[2]
     else if (match[1] === "user.email") result.email = match[2]
     else result.sshCommand = match[2]
@@ -260,7 +265,12 @@ function parseGitIdentity(text) {
 // key the widget set for another account, or "keep" whatever is there.
 function sshPlan(current, wanted) {
   if (!wanted || wanted.sshKeyInvalid) return "keep"
-  if (typeof wanted.sshKey === "string" && wanted.sshKey !== "") return "set"
+  if (typeof wanted.sshKey === "string" && wanted.sshKey !== "") {
+    // Only over nothing or over the widget's own value. With the current
+    // setting unknown, leave it alone.
+    if (!current || typeof current.sshCommand !== "string") return "keep"
+    return current.sshCommand === "" || isOwnSshCommand(current.sshCommand) ? "set" : "keep"
+  }
   return current && isOwnSshCommand(current.sshCommand) ? "clear" : "keep"
 }
 

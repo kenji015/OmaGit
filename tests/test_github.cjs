@@ -13,6 +13,20 @@ const plain = (value) => JSON.parse(JSON.stringify(value))
 let passed = 0
 function test(name, fn) { fn(); passed++; console.log("ok -", name) }
 
+test("bounded commands: size cap, deadline, arguments untouched", () => {
+  const { spawnSync } = require("child_process")
+  const run = (command, seconds) => {
+    const argv = Array.from(G.bounded(command, seconds))
+    return spawnSync(argv[0], argv.slice(1), { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+  }
+  assert.strictEqual(run(["printf", "%s", "a b; $(id)"], 5).stdout, "a b; $(id)")
+  assert.strictEqual(run(["head", "-c", "9000000", "/dev/zero"], 5).stdout.length, G.MAX_RESPONSE + 1)
+  assert.strictEqual(run(["sleep", "5"], 1).status, 124)
+  const failed = run(["bash", "-c", "echo HTTP 409 >&2; exit 1"], 5)
+  assert.strictEqual(failed.status, 1)
+  assert.ok(G.isEmptyRepoError(failed.stderr))
+})
+
 test("profile: fields kept, bounded, links checked", () => {
   const p = G.parseProfile(JSON.stringify({
     login: "alice", name: "Alice\u0007 Example", bio: "x".repeat(400),
