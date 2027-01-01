@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons as Commons
@@ -80,6 +81,26 @@ Item {
   function dismiss() {
     if (shell && typeof shell.hide === "function") shell.hide(pluginId)
     else close()
+  }
+
+  // Whether a fullscreen window (not just a maximized one) is on the workspace
+  // this view stands over. The view closes as that happens; one opened over a
+  // window already fullscreen stays.
+  readonly property bool underFullscreen: {
+    var monitor = (window.screen ? Hyprland.monitorFor(window.screen) : null) || Hyprland.focusedMonitor
+    var workspace = monitor ? monitor.activeWorkspace : null
+    if (!workspace) return false
+    return Hyprland.toplevels.values.some(function(t) {
+      return !!t.workspace && t.workspace.id === workspace.id && !!t.lastIpcObject
+        && (Number(t.lastIpcObject.fullscreen) & 2) !== 0
+    })
+  }
+  onUnderFullscreenChanged: if (underFullscreen && opened) dismiss()
+
+  // Hyprland's window list doesn't follow fullscreen on its own.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) { if (event.name === "fullscreen") Hyprland.refreshToplevels() }
   }
 
   // Each request remembers the login it was made for; an answer for an
