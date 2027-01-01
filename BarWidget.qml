@@ -15,6 +15,8 @@ BarWidget {
 
   function close() { popupOpen = false }
   // The card must not stay up over a window that went fullscreen.
+  // The bar only tells an installed widget that asks for it.
+  readonly property bool acceptsUnderFullscreen: true
   onUnderFullscreenChanged: if (underFullscreen) close()
 
   // The full view is this plugin's own panel; a plugin may summon itself.
